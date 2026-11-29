@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>When We Hanging?</title>
+            <style>
+                .line_seperator {
+                    display: inline-block;
+                    background-color: rgba(82, 175, 39, 0.792);
+                    height: 3px;
+                    width: 85%;
+                    margin-top: 0px;
+                    margin-bottom: 30px;
+                }
+                .create_calender_sign {
+                    display: block;
+                    color: rgba(82, 175, 39, 0.792);
+                    height: 200px;
+                    width: 200px;
+                    border: 2px;
+                    border-style: solid;
+                    border-radius: 2px;
+                    border-color: rgba(82, 175, 39, 0.792);
+                    text-align: center;
+                    line-height: 200px;
+                    font-size: 40px;
+                    text-decoration: none;
+                }
+                .friends_list {
+                    position: absolute;
+                    right: 40px;
+                    top: 25px;
+                    color: rgba(82, 175, 39, 0.792);
+                    width: 10%;
+                    font-size: 15px;
+                    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                }
+
+            </style>
+    </head>
+        <body style="background-color:rgb(52, 50, 50);"> 
+                <p style="text-align:left; 
+                        font-size: 40px;
+                        color: rgba(82, 175, 39, 0.792);
+                        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">When We Hanging?<br>Welcome! Please Create or Select a Calendar:</p>
+                <div class="line_seperator"></div>
+
+                <div class="friends_list">
+                    <h2>Friends List</h2>
+                    <p>No Friends...</p>
+                </div>
+
+                <a href="main_calenderview.html" class="create_calender_sign">+</a>
+        </body>
+        <script>
+            let calendars = JSON.parse(localStorage.getItem(calendars));
+            function createCalender() {
+
+            }
+            function deleteCalendar() {
+                
+            }
+        </script>
+    </html>
