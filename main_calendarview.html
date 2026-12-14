@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+    <html>
+        <head>
+            <script src="calendars.js"></script>
+            <title>When We Hanging? - Calendar View</title>
+            <style>
+                /* User Created Title*/
+                .calendar_title {
+                    text-align: center;
+                    font-size: 45px;
+                    color: rgba(64, 71, 61, 0.792);
+                    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                    margin-top: 8px;
+                    margin-bottom: 16px;    
+                }
+                .month_title {
+                    position: relative;
+                    text-align: center;
+                    font-size: 20px;
+                    color: rgba(64, 71, 61, 0.792);
+                    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                    margin-top: 8px;
+                    margin-bottom: 16px;
+                }
+                /* Back To Main Screen Button */
+                .back_button {
+                    position: absolute;
+                    top: 14px;
+                    left: 35px;
+                    font-size: 25px;
+                    color: rgb(245, 245, 220);
+                    background-color: rgb(62, 61, 61);
+                }
+                .previous_button {
+                    position: fixed;
+                    bottom: 5px;
+                    left: 25px;
+                    font-size: 20px;
+                    color: rgb(245, 245, 220);
+                    background-color: rgb(62, 61, 61);
+                    cursor: pointer;
+                    z-index: 20;
+                }
+                .next_button {
+                    position: fixed;
+                    bottom: 5px;
+                    right: 25px;
+                    font-size: 20px;
+                    color: rgb(245, 245, 220);
+                    background-color: rgb(62, 61, 61);
+                    cursor: pointer;
+                    z-index: 20;  
+                }
+                /* Logic for Grid Creations */
+                .calendar_grid {
+                    display: grid;
+                    grid-template-columns: repeat(7, 190px);
+                    color: rgba(64, 71, 61, 0.792);
+                    margin-left: 50px;
+                    gap: 4px;
+                    margin-bottom: 40px;
+                }
+                /* The Actual Boxes of Each Day*/
+                .calendar_boxes {
+                    display: block;
+                    color: rgba(64, 71, 61, 0.792);
+                    height: 190px;
+                    font-size: 18px;
+                    border: 2px;
+                    border-style: solid;
+                    border-radius: 2px;
+                    border-color: rgba(64, 71, 61, 0.792);
+                    margin-top: 2px;
+                }
+                .calendar_boxes:hover {
+                    background-color: rgba(61, 77, 53, 0.08);
+                    cursor: pointer;
+                }
+                /* The box that pops up upon click */
+                .calendar_boxes_utility {
+                    display: block;
+                    position: fixed;
+                    top: 40%;
+                    left: 40%;
+                    width: 360px;
+                    height: 360px;
+                    transform: translate(-5%, -20%);
+                    background-color: rgb(245, 245, 220);
+                    border: 4px;
+                    border-style: solid;
+                    border-color: rgba(64, 71, 61, 0.792);
+                    color: rgba(64, 71, 61, 0.792);
+                    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                    z-index: 100;
+                }
+                .calendar_input_boxes {
+                    border: 12px rgb(64, 60, 60);
+                    background-color: rgb(62, 61, 61);
+                    color: rgb(64, 60, 60);
+                    padding: 12px 12px;
+                    padding: 40px;
+                }   
+                /* The background visuals */
+                .calendar_backdrop_logic {
+                    position: fixed;
+                    width: 100%;
+                    height: 100%;
+                    top: 0;
+                    left: 0;
+                    background-color: rgba(0, 0, 0, 0.5);
+                    backdrop-filter: blur(5px);
+                    -webkit-backdrop-filter: blur(5px);
+                    z-index: 90;
+                    /*hidden*/
+                    opacity: 0;
+                    visibility: hidden;
+                    pointer-events: none;
+                    transition: opacity 0.25s ease, visibility 0.25s ease;
+                }
+                .calendar_backdrop_logic.show {
+                    /*visible*/
+                    opacity: 1;
+                    visibility: visible;
+                    pointer-events: auto;
+                }
+                .user, .startingTime, .endingTime {
+                    text-align: left;
+                    font-size: 20px;
+                    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                    color: rgb(245, 245, 220);
+                    overflow-wrap: break-word;
+                }
+                .friends_activity {
+                    position: absolute;
+                    right: 40px;
+                    top: 25px;
+                    color: rgba(64, 71, 61, 0.792);
+                    width: 200px;
+                    font-size: 15px;
+                    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                }
+                .friends_inviterbutton {
+                    display: block;
+                    position: fixed;
+                    bottom: 32px;
+                    right: 25px;
+                    font-size: 15.7px;
+                    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                    color: rgb(245, 245, 220);
+                    background-color: rgb(62, 61, 61);
+                    cursor: pointer;
+                    z-index: 20;
+                }
+                .friend_invite {
+                    display: block;
+                    position: fixed;
+                    top: 50%;
+                    left: 50%;
+                    font-size: 18px;
+                    height: 265px;
+                    width: 320px;
+                    padding: 35px;
+                    transform: translate(-40%, -20%);
+                    box-sizing: border-box;
+                    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                    background-color: rgb(245, 245, 220);
+                    border: 4px;
+                    border-style: solid;
+                    border-color: rgba(64, 71, 61, 0.792);
+                }
+                .ending_line_seperator {
+                    position: relative;
+                    display: inline-block;
+                    background-color: rgba(64, 71, 61, 0.792);
+                    height: 3px;
+                    width: 100%;
+                }
+            </style>
+        </head>
+            <!---This is the deployment for the month functions--->
+            <body style="background-color:rgb(245, 245, 220)">
+                <button id="BackButton" class="back_button"> Back To Home</button>
+                <div id="calendar_title" class="calendar_title" contenteditable="plaintext-only">Calendar: </div>
+                <div id="Month" class="month_title">January</div>
+                <div id="Previous" class="previous_button">Previous Month</div>
+                <div id="Next" class="next_button">Next Month</div>
+
+                <div id="CalendarGrid" class="calendar_grid"></div>             
+                <div id="UtilityModal" class="calendar_backdrop_logic">         <!---This is for the blur--->
+                    <div class="calendar_boxes_utility">                        <!---This is for the popup--->
+                        <h2>Enter Calendar Info:</h2>
+                        <h4>When Are You Avaliable?</h4>
+                        <!---This is the CSS inline for the save/close/delete--->
+                        <button id="save_closeBtn" style="color: rgb(245, 245, 220); background-color: rgba(64, 71, 61, 0.792);
+                                                    border: none; position: absolute; bottom: 0px; left: 66.5px; padding: 10px; font-size: 16px; 
+                                                    cursor: pointer;">Save</button>
+                        <button id="closeBtn" style="color: rgb(245, 245, 220); background-color: rgba(64, 71, 61, 0.792);
+                                                    border: none; position: absolute; bottom: 0px; right: 0px; padding: 10px; font-size: 16px; 
+                                                    cursor: pointer;">Close</button>
+                        <button id="deleteBtn" style="color: rgb(245, 245, 220); background-color: rgba(64, 71, 61, 0.792);
+                                                    border: none; position: absolute; bottom: 0px; left: 0px; padding: 10px; font-size: 16px; 
+                                                    cursor: pointer;">Delete</button>
+                        <!---The user and starting/ending time--->
+                        <label for="user_name">User:  </label>
+                        <input type="text" id="user_name" name="user_name"><br>
+                        <br>
+                        <br>
+                        <label for="time_option">Input Starting Time:  </label>
+                        <input type="time" id="start" name="time_option"><br>
+                        <br>
+                        <br>
+                        <label for="time_option">Input Ending Time:  </label>
+                        <input type="time" id="end_optional" name="time_option"><br>
+                    </div>
+                </div>
+
+                <div class="friends_activity">
+                    <h2>Friends Activity</h2>
+                    <p>No current activity</p>
+                </div>
+
+                <div id="invite_button" class="friends_inviterbutton">Invite Friends!</div>
+                <div id="invite" class="calendar_backdrop_logic">
+                    <div class="friend_invite">
+                        <h3>Invite Link:</h3>
+                        <p>Copy and Share this Link to Invite Someone!</p>
+                        <div style="display: flex;">
+                            <!---This is the CSS inline for the copy/close--->
+                            <input type="text" id="link" value="https://whenwehanging.app/my_calendar" readonly
+                                   style="width: 100%; font-size: 14px; padding: 6px">
+                            <button id="copy_Btn" style="color: rgb(245, 245, 220); background-color: rgba(64, 71, 61, 0.792); border: solid; border-color: rgba(64, 71, 61, 0.792); 
+                                                          border: 2px; font-size: 10px;
+                                                          cursor: pointer;">COPY</button>
+                        </div>
+                        <button id="close_Inv_Btn" style="color: rgb(245, 245, 220); background-color: rgba(64, 71, 61, 0.792);
+                                                          border: none; position: absolute; bottom: 0px; right: 0px; padding: 10px; font-size: 16px; 
+                                                          cursor: pointer;">Close</button>
+                    </div>
+                </div>
+
+                <div class="ending_line_seperator"></div>
+                <script>
+                    // Grab ID
+                    const params = new URLSearchParams(window.location.search)
+                    const validID = params.get("id");
+                    var allCalendars = getCalendars();                          // attach the function to a variable to use
+                    var currentCalendar = allCalendars[validID];                // assign valid calendars to currentCalendar
+                    // If someone without correct ID opens, send them back
+                    if (!currentCalendar) {
+                        window.location.href = "startingscreen.html";
+                    }
+
+                    // Calender Function Area | Variable Declaration Area
+                    var utility = document.getElementById("UtilityModal");
+                    var close_button = document.getElementById("closeBtn");
+                    var save_button = document.getElementById("save_closeBtn");
+                    var delete_button = document.getElementById("deleteBtn");
+
+                    var calendar_saver = document.getElementById("calendar_title");
+                    calendar_saver.textContent = currentCalendar.title;
+
+                    var user_id = document.getElementById("user_name");
+                    var startingTime = document.getElementById("start");
+                    var endingTime = document.getElementById("end_optional");
+
+                    var savedInfo = currentCalendar.info;
+                    var savedDay = "";
+
+                    close_button.addEventListener("click", function() {         // close 
+                        utility.classList.remove("show");                       // remove the state of showing the blur/popup
+                    });
+                    save_button.addEventListener("click", function() {          // Log the saved info
+                        if(!savedInfo[savedDay]) {                              // if array is non-existent
+                            savedInfo[savedDay] = [];
+                        }
+                        let tempInfo = {user_info: user_id.value,
+                                        start_time_info: startingTime.value,
+                                        end_time_info: endingTime.value};
+                        savedInfo[savedDay].push(tempInfo);                     // append user input
+                        saveCalendarsInfo(allCalendars);                        // calls saveCalendarsInfo from calendar.js
+                        user_id.value = "";                                     // reset the inputs for the day info after appending
+                        startingTime.value = "";
+                        endingTime.value = "";
+                        utility.classList.remove("show");
+                        Calendar();
+                    });
+                    delete_button.addEventListener("click", function() {        // Delete the saved info
+                        delete savedInfo[savedDay];
+                        saveCalendarsInfo(allCalendars);                        // calls saveCalendarsInfo from calendar.js
+                        utility.classList.remove("show");                       // remove the state of showing the blur/popup
+                        Calendar();
+                    });
+                    calendar_saver.addEventListener("input", function() {
+                        currentCalendar.title = calendar_saver.textContent;
+                        saveCalendarsInfo(allCalendars);                        // calls saveCalendarsInfo from calendar.js
+                    });
+
+                    // Month Defining Section
+                    const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];  // every month
+                    const days_in_months = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];                                                                    // days of the months by month
+                    var currMonth = 0;                                                       // index to increment through months
+
+                    function Calendar() {
+                        var month_title = document.getElementById("Month");
+                        month_title.textContent = months[currMonth];                            // change the month
+                        var month_grid = document.getElementById("CalendarGrid");
+                        month_grid.innerHTML = "";                                              // stops undefined calendar grid behvaior
+
+                            for(let day = 1; day <= days_in_months[currMonth]; day++) {         // iterate over all days of the month
+                                let index = months[currMonth] + day;
+                                let calendar_box = document.createElement("div");               // create the html element
+                                calendar_box.className = "calendar_boxes";
+                                calendar_box.textContent = day;
+                                calendar_box.addEventListener("click", function() {
+                                    savedDay = index;
+                                    utility.classList.add("show");                              // add the state of showing the blur/popup
+                                });
+                                if(savedInfo[index]) {                                          // if there is existing information
+                                    for(let i = 0; i < savedInfo[index].length; i++) {
+                                        let input_element = document.createElement("div");           // user name & formatting
+                                        let input = savedInfo[index][i];
+                                        input_element.textContent = input.user_info + ": " + timeFormater(input.start_time_info) + " - " + timeFormater(input.end_time_info);
+                                        calendar_box.appendChild(input_element);                                
+                                    }
+                                }
+                                month_grid.appendChild(calendar_box);
+                        }
+                    }
+                    
+                    // Calendar Functions Section
+                    var previousButton = document.getElementById("Previous");               // previous month
+                    previousButton.addEventListener("click", function () {
+                        currMonth--;                        // move backwards
+                        if (currMonth < 0) {                // if moved back in January, move into December
+                            currMonth = 11;
+                        }
+                        Calendar();
+                    });
+                    var nextButton = document.getElementById("Next");                       // next month 
+                    nextButton.addEventListener("click", function () {
+                        currMonth++;                        // move forwards
+                        if (currMonth > 11) {
+                            currMonth = 0                   // if moved forward in December, move into January
+                        }
+                        Calendar();
+                    });
+                    const edit_text_with_no_enter = document.getElementById("calendar_title");  // stops being able to enter on changing calendar name
+                    edit_text_with_no_enter.addEventListener("keydown", function(event) {
+                        if (event.key === "Enter") {
+                            event.preventDefault();
+                            return;
+                        }
+                    });
+
+                    // Invite Function Stuff | Same as the invite in startingscreen
+                    var inviteBtn = document.getElementById("invite_button");
+                    var inviteBtn_close = document.getElementById("close_Inv_Btn")
+                    var inviteBtn_copy = document.getElementById("copy_Btn");
+                    var invite = document.getElementById("invite");
+                    var link = document.getElementById("link")
+                    inviteBtn.addEventListener("click", function() {
+                        invite.classList.add("show");
+                        inviteBtn_copy.textContent = "COPY";  
+                    });
+                    inviteBtn_close.addEventListener("click", function() {
+                        invite.classList.remove("show");
+                    });
+                    inviteBtn_copy.addEventListener("click", async() => {       // copies the link to computer clipboard
+                        await navigator.clipboard.writeText(link.value);
+                    });
+
+                    // Back to Home Screen Button
+                    var back_button = document.getElementById("BackButton");
+                    back_button.addEventListener("click", function() {
+                        window.location.href = "startingscreen.html";
+                    }); 
+                    Calendar();
+                </script>    
+            </body>
+    </html>

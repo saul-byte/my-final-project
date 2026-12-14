@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html>
     <head>
+        <!---for access to javascript of saving whole calendars--->
+        <script src="calendars.js"></script>
         <title>When We Hanging?</title>
             <style>
                 .line_seperator {
                     display: inline-block;
-                    background-color: rgba(82, 175, 39, 0.792);
+                    background-color: rgba(64, 71, 61, 0.792);
                     height: 3px;
                     width: 85%;
                     margin-top: 0px;
@@ -13,13 +15,13 @@
                 }
                 .create_calender_sign {
                     display: block;
-                    color: rgba(82, 175, 39, 0.792);
+                    color: rgba(64, 71, 61, 0.792);
                     height: 200px;
                     width: 200px;
                     border: 2px;
                     border-style: solid;
                     border-radius: 2px;
-                    border-color: rgba(82, 175, 39, 0.792);
+                    border-color: rgba(64, 71, 61, 0.792);
                     text-align: center;
                     line-height: 200px;
                     font-size: 40px;
@@ -29,35 +31,151 @@
                     position: absolute;
                     right: 40px;
                     top: 25px;
-                    color: rgba(82, 175, 39, 0.792);
+                    color: rgba(64, 71, 61, 0.792);
                     width: 10%;
                     font-size: 15px;
                     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
                 }
-
+                .friends_inviterbutton {
+                    display: block;
+                    position: fixed;
+                    bottom: 32px;
+                    right: 25px;
+                    font-size: 15.7px;
+                    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                    color: rgb(245, 245, 220);
+                    background-color: rgb(62, 61, 61);
+                    cursor: pointer;
+                    z-index: 20;
+                }
+                .friend_invite {
+                    display: block;
+                    position: fixed;
+                    top: 50%;
+                    left: 50%;
+                    font-size: 18px;
+                    height: 265px;
+                    width: 320px;
+                    padding: 35px;
+                    transform: translate(-40%, -20%);
+                    box-sizing: border-box;
+                    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                    background-color: rgb(245, 245, 220);
+                    border: 4px;
+                    border-style: solid;
+                    border-color: rgba(64, 71, 61, 0.792);
+                }
+                .backdrop_visuals {
+                    position: fixed;
+                    width: 100%;
+                    height: 100%;
+                    top: 0;
+                    left: 0;
+                    background-color: rgba(0, 0, 0, 0.5);
+                    backdrop-filter: blur(5px);
+                    -webkit-backdrop-filter: blur(5px);
+                    z-index: 90;
+                    /*hidden*/
+                    opacity: 0;
+                    visibility: hidden;
+                    pointer-events: none;
+                    transition: opacity 0.25s ease, visibility 0.25s ease;
+                }
+                .backdrop_visuals.show {
+                    /*visible*/
+                    opacity: 1;
+                    visibility: visible;
+                    pointer-events: auto;
+                }
             </style>
     </head>
-        <body style="background-color:rgb(52, 50, 50);"> 
+        <body style="background-color:rgb(245, 245, 220);"> 
                 <p style="text-align:left; 
                         font-size: 40px;
-                        color: rgba(82, 175, 39, 0.792);
+                        color: rgba(64, 71, 61, 0.792);
                         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">When We Hanging?<br>Welcome! Please Create or Select a Calendar:</p>
                 <div class="line_seperator"></div>
-
+                
                 <div class="friends_list">
                     <h2>Friends List</h2>
                     <p>No Friends...</p>
                 </div>
 
-                <a href="main_calenderview.html" class="create_calender_sign">+</a>
+                <div id="calendar_grid" style="display: flex; flex-wrap: wrap; gap: 20px;">                 <!---Format for the user-created calendars--->
+                    <a href="main_calendarview.html" id="createBtn" class="create_calender_sign">+</a>
+                </div>
+
+                <div id="invite_button" class="friends_inviterbutton">Invite Friends!</div>
+                <div id="invite" class="backdrop_visuals">
+                        <div class="friend_invite">
+                        <h3>Invite Link:</h3>
+                        <p>Copy and Share this Link to Invite Someone!</p>
+                        <div style="display: flex;">
+                            <!---This is the CSS inline for the copy/close--->
+                            <input type="text" id="link" value="https://whenwehanging.app/my_calendar" readonly
+                                   style="width: 100%; font-size: 14px; padding: 6px">
+                            <button id="copy_Btn" style="color: rgb(245, 245, 220); background-color: rgba(64, 71, 61, 0.792); border: solid; border-color: rgba(64, 71, 61, 0.792); 
+                                                          border: 2px; font-size: 10px;
+                                                          cursor: pointer;">COPY</button>
+                        </div>
+                        <button id="close_Inv_Btn" style="color: rgb(245, 245, 220); background-color: rgba(64, 71, 61, 0.792);
+                                                          border: none; position: absolute; bottom: 0px; right: 0px; padding: 10px; font-size: 16px; 
+                                                          cursor: pointer;">Close</button>
+                </div>
         </body>
         <script>
-            let calendars = JSON.parse(localStorage.getItem(calendars));
-            function createCalender() {
+            // Create Whole Calendar Logic
+            var createBtn = document.getElementById("createBtn");
+            createBtn.addEventListener("click", function(event) {
+                event.preventDefault();                                         // buffer to stop immediate jumping to link
+                let id = createCalendar();                                      // calls function from calendars.js
+                window.location.href = "main_calendarview.html?id=" + id;
+            });
 
+            function frontPageCalendars() {
+                let grid = document.getElementById("calendar_grid");
+                let calendar = getCalendars();                                  // calls function from calendars.js
+                for(let id in calendar) {
+                    let existingCalendar = document.createElement("div");       // create a calendar element
+                    existingCalendar.style.position = "relative";               // style the card
+
+                    let cardCalendar = document.createElement("a");             // "a" to match the previous link call
+                    cardCalendar.href = "main_calendarview.html?id=" + id;      // link to a unique calendar
+                    cardCalendar.className = "create_calender_sign";
+                    cardCalendar.style.fontSize = "20px";
+                    cardCalendar.textContent = calendar[id].title;
+
+                    let deleteBtn = document.createElement("button");           // delete button function & styling
+                    deleteBtn.textContent = "X";
+                    deleteBtn.style.position = "absolute", deleteBtn.style.top = "0px", deleteBtn.style.right = "0px";  // styling
+                    deleteBtn.style.cursor = "pointer";
+                    deleteBtn.addEventListener("click", function() {
+                        deleteCalendar(id);                                     // uses function in calendar.js to delete Calendar ID
+                        existingCalendar.remove();                              // dispose of html element
+                    });
+                    existingCalendar.appendChild(cardCalendar);                 // actually appends the information to be a visible box
+                    existingCalendar.appendChild(deleteBtn);                    // actually appends the delete button to the DOM element
+                    grid.insertBefore(existingCalendar, createBtn);
+
+                }
             }
-            function deleteCalendar() {
-                
-            }
+            frontPageCalendars();
+
+            // Invite Function Stuff | Same as the invite in main_calendarview
+            var inviteBtn = document.getElementById("invite_button");
+            var inviteBtn_close = document.getElementById("close_Inv_Btn")
+            var inviteBtn_copy = document.getElementById("copy_Btn");
+            var invite = document.getElementById("invite");
+            var link = document.getElementById("link");
+            inviteBtn.addEventListener("click", function() {
+                invite.classList.add("show");
+                inviteBtn_copy.textContent = "COPY";  
+            });
+            inviteBtn_close.addEventListener("click", function() {
+                invite.classList.remove("show");
+            });
+            inviteBtn_copy.addEventListener("click", async() => {       // copies the link to computer clipboard
+                await navigator.clipboard.writeText(link.value);
+            });
         </script>
     </html>
